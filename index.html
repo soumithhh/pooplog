@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pooplog</title>
+  <style>
+    :root {
+      --bg: #f6f7f5;
+      --card: #ffffff;
+      --text: #1c1f1d;
+      --muted: #667068;
+      --border: #dfe4df;
+      --green: #1f8a4c;
+      --green-hover: #18723e;
+      --green-disabled: #93c4a7;
+      --danger: #b42318;
+      --danger-bg: #fef3f2;
+      --success-bg: #ecfdf3;
+      --success-text: #067647;
+      --info-bg: #f2f4f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 16px 40px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .date-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .counter-box {
+      text-align: center;
+      padding: 18px 12px;
+      background: var(--bg);
+      border-radius: 14px;
+      margin-bottom: 20px;
+    }
+
+    .counter-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .counter-value {
+      font-size: 3.4rem;
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--text);
+    }
+
+    .log-btn {
+      width: 100%;
+      padding: 18px 16px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--green);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.08s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .log-btn:hover:not(:disabled) {
+      background: var(--green-hover);
+    }
+
+    .log-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .log-btn:disabled {
+      background: var(--green-disabled);
+      cursor: not-allowed;
+    }
+
+    .optional-section {
+      margin-top: 20px;
+    }
+
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .field-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .bristol-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .bristol-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .bristol-btn {
+      height: 42px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: all 0.12s ease;
+    }
+
+    .bristol-btn.selected {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    .note-input {
+      width: 100%;
+      padding: 12px 13px;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .note-input:focus {
+      border-color: var(--green);
+    }
+
+    .status {
+      margin-top: 16px;
+      min-height: 42px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: var(--info-bg);
+      color: var(--muted);
+    }
+
+    .status.hidden {
+      visibility: hidden;
+    }
+
+    .status.success {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .status.error {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .footer-actions {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .undo-btn {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--danger);
+      background: transparent;
+      border: 1px solid #f2c5c1;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .undo-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .pin-link {
+      background: none;
+      border: none;
+      padding: 8px 4px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* PIN Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 21, 0.45);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 340px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 22px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+    }
+
+    .modal h2 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+    }
+
+    .modal p {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .modal-error {
+      color: var(--danger);
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+      min-height: 1.1em;
+    }
+
+    .pin-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1.1rem;
+      letter-spacing: 0.2em;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .pin-input:focus {
+      border-color: var(--green);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .modal-btn.primary {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">pooplog</div>
+      <div id="todayDate" class="date-label"></div>
+    </header>
+
+    <section class="counter-box" aria-live="polite">
+      <div class="counter-label">Today's Count</div>
+      <div id="todayCount" class="counter-value">—</div>
+    </section>
+
+    <button id="logBtn" class="log-btn" type="button">Log Entry</button>
+
+    <section class="optional-section">
+      <div class="field-header">
+        <span class="field-label">Bristol Scale (optional)</span>
+        <span id="bristolHint" class="bristol-hint"></span>
+      </div>
+      <div id="bristolGrid" class="bristol-grid" role="group" aria-label="Bristol Stool Scale 1 to 7">
+        <button type="button" class="bristol-btn" data-val="1">1</button>
+        <button type="button" class="bristol-btn" data-val="2">2</button>
+        <button type="button" class="bristol-btn" data-val="3">3</button>
+        <button type="button" class="bristol-btn" data-val="4">4</button>
+        <button type="button" class="bristol-btn" data-val="5">5</button>
+        <button type="button" class="bristol-btn" data-val="6">6</button>
+        <button type="button" class="bristol-btn" data-val="7">7</button>
+      </div>
+
+      <input
+        id="noteInput"
+        class="note-input"
+        type="text"
+        maxlength="200"
+        placeholder="Quick note (optional)"
+        aria-label="Quick note"
+      />
+    </section>
+
+    <div id="statusBox" class="status hidden" role="status" aria-live="polite"></div>
+
+    <footer class="footer-actions">
+      <button id="undoBtn" class="undo-btn" type="button">Undo Last</button>
+      <button id="changePinBtn" class="pin-link" type="button">Change PIN</button>
+    </footer>
+  </main>
+
+  <!-- PIN Prompt Modal -->
+  <div id="pinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+    <form id="pinForm" class="modal">
+      <h2 id="pinModalTitle">Enter PIN</h2>
+      <p>Enter your pooplog PIN to connect to your sheet.</p>
+      <div id="pinModalError" class="modal-error"></div>
+      <input
+        id="pinInput"
+        class="pin-input"
+        type="password"
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="••••"
+        required
+      />
+      <div class="modal-actions">
+        <button id="pinCancelBtn" class="modal-btn" type="button">Cancel</button>
+        <button class="modal-btn primary" type="submit">Save PIN</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION: Paste your deployed Google Apps Script Web App URL below.
+    // Example: 'https://script.google.com/macros/s/AKfycbx.../exec'
+    // =========================================================================
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwxYl-ixuE9velgX6dw5zpsiHOfZK-GduLZ7e7Wh3cKwRDlTad6YHQILdbjvwQbBy__/exec';
+
+    const PIN_STORAGE_KEY = 'pooplog_pin';
+    const LAST_ENTRY_STORAGE_KEY = 'pooplog_last_entry_id';
+    const COOLDOWN_MS = 3000;
+
+    const BRISTOL_DESCRIPTIONS = {
+      1: 'Hard lumps',
+      2: 'Lumpy sausage',
+      3: 'Cracked sausage',
+      4: 'Smooth & soft',
+      5: 'Soft blobs',
+      6: 'Mushy pieces',
+      7: 'Liquid'
+    };
+
+    // DOM Elements
+    const todayDateEl = document.getElementById('todayDate');
+    const todayCountEl = document.getElementById('todayCount');
+    const logBtn = document.getElementById('logBtn');
+    const undoBtn = document.getElementById('undoBtn');
+    const changePinBtn = document.getElementById('changePinBtn');
+    const bristolGrid = document.getElementById('bristolGrid');
+    const bristolHint = document.getElementById('bristolHint');
+    const noteInput = document.getElementById('noteInput');
+    const statusBox = document.getElementById('statusBox');
+
+    const pinModal = document.getElementById('pinModal');
+    const pinForm = document.getElementById('pinForm');
+    const pinInput = document.getElementById('pinInput');
+    const pinModalError = document.getElementById('pinModalError');
+    const pinCancelBtn = document.getElementById('pinCancelBtn');
+
+    // App State
+    let selectedBristol = null;
+    let isBusy = false;
+    let cooldownTimer = null;
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+    function isConfigured() {
+      return SCRIPT_URL && !SCRIPT_URL.includes('YOUR_DEPLOYMENT_ID');
+    }
+
+    function getPin() {
+      return localStorage.getItem(PIN_STORAGE_KEY) || '';
+    }
+
+    function setPin(pin) {
+      localStorage.setItem(PIN_STORAGE_KEY, pin.trim());
+    }
+
+    function clearPin() {
+      localStorage.removeItem(PIN_STORAGE_KEY);
+    }
+
+    function getLastEntryId() {
+      return localStorage.getItem(LAST_ENTRY_STORAGE_KEY) || '';
+    }
+
+    function setLastEntryId(id) {
+      if (id) {
+        localStorage.setItem(LAST_ENTRY_STORAGE_KEY, id);
+      } else {
+        localStorage.removeItem(LAST_ENTRY_STORAGE_KEY);
+      }
+    }
+
+    function setStatus(message, type = 'info') {
+      if (!message) {
+        statusBox.textContent = '';
+        statusBox.className = 'status hidden';
+        return;
+      }
+      statusBox.textContent = message;
+      statusBox.className = `status ${type === 'info' ? '' : type}`.trim();
+    }
+
+    function setSelectedBristol(val) {
+      selectedBristol = val;
+      const buttons = bristolGrid.querySelectorAll('.bristol-btn');
+      buttons.forEach((btn) => {
+        const btnVal = Number(btn.dataset.val);
+        btn.classList.toggle('selected', btnVal === selectedBristol);
+      });
+      bristolHint.textContent = selectedBristol
+        ? `${selectedBristol} · ${BRISTOL_DESCRIPTIONS[selectedBristol]}`
+        : '';
+    }
+
+    function showPinModal(errorMsg = '', allowCancel = true) {
+      pinModalError.textContent = errorMsg;
+      pinInput.value = '';
+      pinCancelBtn.style.display = allowCancel ? 'block' : 'none';
+      pinModal.classList.remove('hidden');
+      setTimeout(() => pinInput.focus(), 50);
+    }
+
+    function hidePinModal() {
+      pinModal.classList.add('hidden');
+      pinModalError.textContent = '';
+    }
+
+    function startCooldown() {
+      if (cooldownTimer) clearTimeout(cooldownTimer);
+      logBtn.disabled = true;
+      let remaining = Math.ceil(COOLDOWN_MS / 1000);
+      logBtn.textContent = `Saved (${remaining}s)`;
+
+      cooldownTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining > 0) {
+          logBtn.textContent = `Saved (${remaining}s)`;
+        } else {
+          clearInterval(cooldownTimer);
+          cooldownTimer = null;
+          logBtn.textContent = 'Log Entry';
+          logBtn.disabled = isBusy;
+        }
+      }, 1000);
+    }
+
+    function resetLogButton() {
+      if (cooldownTimer) {
+        clearInterval(cooldownTimer);
+        cooldownTimer = null;
+      }
+      logBtn.textContent = 'Log Entry';
+      logBtn.disabled = isBusy;
+    }
+
+    // -------------------------------------------------------------------------
+    // API Calls (CORS-safe for Google Apps Script)
+    // -------------------------------------------------------------------------
+    async function fetchTodayCount() {
+      if (!isConfigured()) {
+        setStatus('Set SCRIPT_URL at the top of index.html first.', 'error');
+        return;
+      }
+
+      const pin = getPin();
+      if (!pin) {
+        showPinModal('', false);
+        return;
+      }
+
+      setStatus('Loading today’s count...');
+      try {
+        const url = `${SCRIPT_URL}?action=count&pin=${encodeURIComponent(pin)}&_t=${Date.now()}`;
+        const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+        const data = await res.json();
+
+        if (!data.ok) {
+          handleServerError(data);
+          return;
+        }
+
+        todayCountEl.textContent = data.todayCount;
+        if (data.date) todayDateEl.textContent = data.date;
+        setLastEntryId(data.lastEntryId || '');
+        setStatus('');
+      } catch (err) {
+        setStatus('Network error. Could not load count.', 'error');
+      }
+    }
+
+    async function logEntry() {
+      if (isBusy || cooldownTimer) return;
+      if (!isConfigured()) {
+        setStatus('Set SCRIPT_URL at the top of index.html first.', 'error');
+        return;
+      }
+
+      const pin = getPin();
+      if (!pin) {
+        showPinModal('', false);
+        return;
+      }
+
+      isBusy = true;
+      logBtn.disabled = true;
+      undoBtn.disabled = true;
+      logBtn.textContent = 'Logging...';
+      setStatus('Saving entry...');
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'log',
+            pin: pin,
+            bristol: selectedBristol,
+            note: noteInput.value.trim()
+          })
+        });
+
+        const data = await res.json();
+
+        if (!data.ok) {
+          isBusy = false;
+          undoBtn.disabled = false;
+          resetLogButton();
+          handleServerError(data);
+          return;
+        }
+
+        // Update UI and clear optional fields
+        todayCountEl.textContent = data.todayCount;
+        if (data.date) todayDateEl.textContent = data.date;
+        setLastEntryId(data.entryId || '');
+        setSelectedBristol(null);
+        noteInput.value = '';
+
+        setStatus(`Saved at ${data.time} (Daily count: ${data.todayCount})`, 'success');
+        isBusy = false;
+        undoBtn.disabled = false;
+        startCooldown();
+      } catch (err) {
+        isBusy = false;
+        undoBtn.disabled = false;
+        resetLogButton();
+        setStatus('Network error. Entry was not saved.', 'error');
+      }
+    }
+
+    async function undoLast() {
+      if (isBusy) return;
+      if (!isConfigured()) {
+        setStatus('Set SCRIPT_URL at the top of index.html first.', 'error');
+        return;
+      }
+
+      const pin = getPin();
+      if (!pin) {
+        showPinModal('', false);
+        return;
+      }
+
+      const confirmed = window.confirm('Delete the most recent entry?');
+      if (!confirmed) return;
+
+      isBusy = true;
+      undoBtn.disabled = true;
+      logBtn.disabled = true;
+      setStatus('Undoing last entry...');
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'undo',
+            pin: pin,
+            entryId: getLastEntryId()
+          })
+        });
+
+        const data = await res.json();
+
+        if (!data.ok) {
+          handleServerError(data);
+          if (typeof data.todayCount === 'number') {
+            todayCountEl.textContent = data.todayCount;
+          }
+          if (data.lastEntryId !== undefined) {
+            setLastEntryId(data.lastEntryId);
+          }
+          return;
+        }
+
+        todayCountEl.textContent = data.todayCount;
+        setLastEntryId(data.lastEntryId || '');
+        setStatus(`Undone. Today's count: ${data.todayCount}`, 'success');
+      } catch (err) {
+        setStatus('Network error. Could not undo entry.', 'error');
+      } finally {
+        isBusy = false;
+        undoBtn.disabled = false;
+        if (!cooldownTimer) {
+          logBtn.disabled = false;
+        }
+      }
+    }
+
+    function handleServerError(data) {
+      if (data.code === 'UNAUTHORIZED') {
+        clearPin();
+        setStatus('Wrong PIN.', 'error');
+        showPinModal('Wrong PIN. Please try again.', false);
+      } else {
+        setStatus(data.error || 'Request failed.', 'error');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Event Listeners
+    // -------------------------------------------------------------------------
+    logBtn.addEventListener('click', logEntry);
+    undoBtn.addEventListener('click', undoLast);
+
+    bristolGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.bristol-btn');
+      if (!btn) return;
+      const val = Number(btn.dataset.val);
+      setSelectedBristol(selectedBristol === val ? null : val);
+    });
+
+    changePinBtn.addEventListener('click', () => {
+      showPinModal('', Boolean(getPin()));
+    });
+
+    pinCancelBtn.addEventListener('click', hidePinModal);
+
+    pinForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = pinInput.value.trim();
+      if (!entered) {
+        pinModalError.textContent = 'Please enter a PIN.';
+        return;
+      }
+      setPin(entered);
+      hidePinModal();
+      fetchTodayCount();
+    });
+
+    // -------------------------------------------------------------------------
+    // Init
+    // -------------------------------------------------------------------------
+    fetchTodayCount();
+  </script>
+</body>
+</html>
